@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Den Mardiyana | Fullstack Portfolio</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700;900&display=swap');
+
+        :root {
+            --primary: #00ff88;
+            --bg-dark: #0a0a0a;
+            --text-light: #eee;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+        }
+
+        /* Navigasi */
+        header {
+            width: 100%;
+            max-width: 1200px;
+            margin: auto;
+            height: 70px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        .logo { font-weight: 900; font-size: 1.5rem; color: var(--primary); letter-spacing: 2px; }
+
+        header nav a {
+            color: #eee;
+            margin-left: 30px;
+            text-decoration: none;
+            font-weight: 300;
+            transition: 0.3s;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        header nav a:hover { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+
+        /* Carousel Utama */
+        .carousel {
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+
+        .carousel .list .item {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: 1s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .carousel .list .item.active { opacity: 1; z-index: 10; }
+
+        .carousel .list .item .bg-img {
+            position: absolute;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            filter: brightness(0.2) blur(2px);
+            z-index: -1;
+        }
+
+        /* Konten Slide */
+        .content {
+            width: 1200px;
+            max-width: 90%;
+            z-index: 20;
+            text-align: left;
+        }
+
+        .item.active .title {
+            animation: fadeInBlur 0.8s forwards;
+            font-size: 6rem;
+            font-weight: 900;
+            margin: 0;
+            line-height: 1;
+            text-transform: uppercase;
+        }
+
+        .item.active .topic {
+            color: var(--primary);
+            font-size: 4rem;
+            font-weight: 900;
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        /* Portfolio Grid */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 30px;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .item.active .portfolio-grid {
+            animation: fadeInUp 0.8s 0.4s forwards;
+        }
+
+        .card-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            height: 100%;
+            box-sizing: border-box;
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            transform: translateY(-10px);
+            background: rgba(0, 255, 136, 0.05);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.2);
+        }
+
+        .card h3 { color: var(--primary); margin: 0 0 10px 0; font-size: 1.2rem; }
+        .card p { font-size: 0.85rem; color: #ccc; line-height: 1.5; }
+        
+        .card-tag {
+            display: inline-block;
+            background: var(--primary);
+            color: #000;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        /* Navigasi Kecil */
+        .thumbnail {
+            position: absolute;
+            bottom: 30px;
+            right: 50px;
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .thumbnail .thumb-item {
+            width: 60px; height: 4px;
+            background: rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .thumbnail .thumb-item.selected {
+            background: var(--primary);
+            width: 100px;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        /* Tombol Utama */
+        .btn-primary {
+            display: inline-block;
+            padding: 15px 40px;
+            background: var(--primary);
+            color: #000;
+            text-decoration: none;
+            font-weight: 900;
+            border-radius: 50px;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 20px var(--primary);
+            transform: scale(1.05);
+        }
+
+        /* Animasi */
+        @keyframes fadeInBlur {
+            from { filter: blur(20px); opacity: 0; transform: scale(1.1); }
+            to { filter: blur(0); opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .arrows {
+            position: absolute;
+            bottom: 50px;
+            left: 50px;
+            z-index: 100;
+            display: flex;
+            gap: 20px;
+        }
+
+        .arrows button {
+            background: none; border: 1px solid var(--primary);
+            color: var(--primary); width: 50px; height: 50px;
+            border-radius: 50%; cursor: pointer; transition: 0.3s;
+            font-size: 1.2rem;
+        }
+
+        .arrows button:hover { background: var(--primary); color: #000; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">DEN.M</div>
+        <nav>
+            <a onclick="jumpToSlide(0)">Home</a>
+            <a onclick="jumpToSlide(1)">Projects</a>
+            <a onclick="jumpToSlide(2)">Connect</a>
+        </nav>
+    </header>
+
+    <div class="carousel">
+        <div class="list">
+            <div class="item active">
+                <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=100&w=1920" class="bg-img">
+                <div class="content">
+                    <span class="author" style="letter-spacing: 5px; color: var(--primary);">FULLSTACK DEVELOPER</span>
+                    <h1 class="title">DEN</h1>
+                    <h2 class="topic">MARDIYANA</h2>
+                    <p style="max-width: 500px; color: #bbb;">Memuat data...</p>
+                </div>
+            </div>
+    
+            <div class="item">
+                <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=100&w=1920" class="bg-img">
+                <div class="content">
+                    <span class="author" style="letter-spacing: 5px; color: var(--primary);">SELECTED WORKS</span>
+                    <h1 class="title" style="font-size: 4rem;">PORTFOLIO</h1>
+                    <div class="portfolio-grid" id="projectGrid">
+                        </div>
+                </div>
+            </div>
+    
+            <div class="item">
+                <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=100&w=1920" class="bg-img">
+                <div class="content" style="text-align: center;">
+                    <h1 class="title">LET'S START</h1>
+                    <h2 class="topic">COLLABORATION</h2>
+                    <p>Memuat data...</p>
+                    <a href="#" class="btn-primary">VIEW MY FULL PORTFOLIO</a>
+                </div>
+            </div>
+        </div>
+    
+        <div class="thumbnail">
+            <div class="thumb-item selected" onclick="jumpToSlide(0)"></div>
+            <div class="thumb-item" onclick="jumpToSlide(1)"></div>
+            <div class="thumb-item" onclick="jumpToSlide(2)"></div>
+        </div>
+    
+        <div class="arrows">
+            <button id="prev"><</button>
+            <button id="next">></button>
+        </div>
+    </div>
+
+    <script>
+        // --- LOGIKA CAROUSEL ---
+        let items = document.querySelectorAll('.carousel .list .item');
+        let thumbs = document.querySelectorAll('.thumbnail .thumb-item');
+        let nextBtn = document.getElementById('next');
+        let prevBtn = document.getElementById('prev');
+        let countItem = items.length;
+        let itemActive = 0;
+
+        nextBtn.onclick = () => {
+            itemActive = (itemActive + 1) % countItem;
+            updateSlider();
+        }
+
+        prevBtn.onclick = () => {
+            itemActive = (itemActive - 1 + countItem) % countItem;
+            updateSlider();
+        }
+
+        function jumpToSlide(index) {
+            itemActive = index;
+            updateSlider();
+        }
+
+        function updateSlider() {
+            document.querySelector('.item.active').classList.remove('active');
+            document.querySelector('.thumb-item.selected').classList.remove('selected');
+            items[itemActive].classList.add('active');
+            thumbs[itemActive].classList.add('selected');
+        }
+
+        // --- AMBIL DATA DARI SERVER ---
+        async function fetchContentFromServer() {
+            try {
+                const response = await fetch('/api/content');
+                if (!response.ok) throw new Error('Koneksi ke server gagal');
+                
+                const data = await response.json();
+                
+                if (!data.s1) return;
+
+                const slideElements = document.querySelectorAll('.carousel .list .item');
+
+                // 1. Update Slide 1
+                if (slideElements[0]) {
+                    slideElements[0].querySelector('.author').innerText = data.s1.author;
+                    slideElements[0].querySelector('.title').innerText = data.s1.title;
+                    slideElements[0].querySelector('.topic').innerText = data.s1.topic;
+                    slideElements[0].querySelector('p').innerText = data.s1.desc;
+                }
+
+                // 2. Update Slide 2 (Portfolio)
+                if (slideElements[1]) {
+                    const grid = document.getElementById('projectGrid');
+                    if (data.projects && data.projects.length > 0) {
+                        grid.innerHTML = '';
+                        data.projects.forEach(p => {
+                            grid.innerHTML += `
+                                <a href="${p.link}" target="_blank" class="card-link">
+                                    <div class="card">
+                                        <span class="card-tag">${p.tag}</span>
+                                        <h3>${p.title}</h3>
+                                        <p>${p.desc}</p>
+                                    </div>
+                                </a>`;
+                        });
+                    }
+                }
+
+                // 3. Update Slide 3
+                if (slideElements[2]) {
+                    slideElements[2].querySelector('.title').innerText = data.s3.title;
+                    slideElements[2].querySelector('.topic').innerText = data.s3.topic;
+                    slideElements[2].querySelector('p').innerText = data.s3.desc;
+                    const btn = slideElements[2].querySelector('.btn-primary');
+                    btn.innerText = data.s3.btnText;
+                    btn.href = data.s3.btnLink;
+                }
+
+            } catch (error) {
+                console.error("Gagal memuat data:", error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', fetchContentFromServer);
+    </script>
+</body>
+</html>

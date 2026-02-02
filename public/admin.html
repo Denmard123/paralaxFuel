@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Den Mardiyana</title>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #0a0a0a; color: white; padding: 40px; }
+        .container { max-width: 900px; margin: auto; }
+        h1 { color: #00ff88; border-bottom: 2px solid #00ff88; padding-bottom: 10px; }
+        h2 { color: #00ff88; font-size: 1.2rem; margin-top: 0; }
+        
+        .section-box { background: #1a1a1a; padding: 25px; border-radius: 15px; margin-bottom: 30px; border: 1px solid #333; }
+        label { display: block; margin-top: 10px; font-size: 0.8rem; color: #888; }
+        
+        input, textarea { 
+            width: 100%; padding: 12px; margin: 5px 0 15px 0; 
+            background: #222; border: 1px solid #444; 
+            color: white; border-radius: 8px; box-sizing: border-box;
+        }
+        
+        .btn { 
+            padding: 12px 25px; border: none; border-radius: 8px; 
+            cursor: pointer; font-weight: bold; transition: 0.3s; 
+        }
+        .btn-add { background: #00ff88; color: #000; width: 100%; }
+        .btn-save-all { background: #00ff88; color: #000; position: fixed; bottom: 20px; right: 20px; box-shadow: 0 0 20px rgba(0,255,136,0.4); z-index: 1000; }
+        .btn-edit { background: #ffcc00; color: #000; margin-right: 5px; }
+        .btn-delete { background: #ff4444; color: #fff; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; background: #111; border-radius: 10px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #333; font-size: 0.9rem; }
+        th { background: #333; color: #00ff88; }
+        .tag-badge { background: #00ff88; color: #000; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; }
+        
+        .status-info { font-size: 0.8rem; color: #00ff88; margin-bottom: 10px; display: block; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Dashboard Portfolio Admin</h1>
+    <span class="status-info" id="statusMsg">Menghubungkan ke server...</span>
+
+    <div class="section-box">
+        <h2>Konten Utama (Slide 1 & 3)</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <label>Slide 1: Jabatan (Author)</label>
+                <input type="text" id="s1-author">
+                <label>Slide 1: Nama Utama (Title)</label>
+                <input type="text" id="s1-title">
+                <label>Slide 1: Nama Belakang (Topic)</label>
+                <input type="text" id="s1-topic">
+                <label>Slide 1: Deskripsi Singkat</label>
+                <textarea id="s1-desc" rows="3"></textarea>
+            </div>
+            <div>
+                <label>Slide 3: Judul (Title)</label>
+                <input type="text" id="s3-title">
+                <label>Slide 3: Sub-Judul (Topic)</label>
+                <input type="text" id="s3-topic">
+                <label>Slide 3: Teks Tombol</label>
+                <input type="text" id="s3-btnText">
+                <label>Slide 3: Link Tombol</label>
+                <input type="text" id="s3-btnLink">
+            </div>
+        </div>
+    </div>
+
+    <div class="section-box">
+        <h2 id="formTitle">Tambah / Edit Project (Slide 2)</h2>
+        <input type="hidden" id="editIndex">
+        <input type="text" id="tag" placeholder="Tag (e.g. MOBILE WEB)">
+        <input type="text" id="title" placeholder="Judul Project">
+        <textarea id="desc" rows="2" placeholder="Deskripsi Project"></textarea>
+        <input type="text" id="link" placeholder="Link Project (URL)">
+        <button id="saveBtn" class="btn btn-add" onclick="handleProjectSave()">Simpan ke Daftar Project</button>
+        <button id="cancelBtn" class="btn" style="display:none; background:#444; width:100%; margin-top:10px" onclick="resetProjectForm()">Batal Edit</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Tag</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="projectTable"></tbody>
+        </table>
+    </div>
+
+    <button class="btn btn-save-all" onclick="saveAllToServer()">PUBLIKASIKAN KE SERVER</button>
+</div>
+
+<script>
+    // Data lokal untuk menampung input sebelum di-save ke server
+    let contentData = {
+        s1: { author: "", title: "", topic: "", desc: "" },
+        s2: { author: "SELECTED WORKS", title: "PORTFOLIO" },
+        projects: [],
+        s3: { title: "", topic: "", desc: "Punya proyek hebat?", btnText: "", btnLink: "" }
+    };
+
+    // 1. AMBIL DATA DARI SERVER
+    async function init() {
+        try {
+            const response = await fetch('/api/content');
+            if (!response.ok) throw new Error("Gagal memuat data");
+            
+            const data = await response.json();
+            
+            if (data && data.s1) {
+                contentData = data;
+                document.getElementById('statusMsg').innerText = "Data tersinkronisasi dengan server.";
+                fillForm();
+                renderTable();
+            }
+        } catch (err) {
+            document.getElementById('statusMsg').innerText = "Koneksi server gagal. Pastikan Node.js jalan.";
+            console.error(err);
+        }
+    }
+
+    function fillForm() {
+        document.getElementById('s1-author').value = contentData.s1.author || "";
+        document.getElementById('s1-title').value = contentData.s1.title || "";
+        document.getElementById('s1-topic').value = contentData.s1.topic || "";
+        document.getElementById('s1-desc').value = contentData.s1.desc || "";
+        
+        document.getElementById('s3-title').value = contentData.s3.title || "";
+        document.getElementById('s3-topic').value = contentData.s3.topic || "";
+        document.getElementById('s3-btnText').value = contentData.s3.btnText || "";
+        document.getElementById('s3-btnLink').value = contentData.s3.btnLink || "";
+    }
+
+    function renderTable() {
+        const table = document.getElementById('projectTable');
+        table.innerHTML = '';
+        if (contentData.projects) {
+            contentData.projects.forEach((p, index) => {
+                table.innerHTML += `
+                    <tr>
+                        <td><strong>${p.title}</strong></td>
+                        <td><span class="tag-badge">${p.tag}</span></td>
+                        <td>
+                            <button class="btn btn-edit" onclick="editProject(${index})">Edit</button>
+                            <button class="btn btn-delete" onclick="deleteProject(${index})">Hapus</button>
+                        </td>
+                    </tr>`;
+            });
+        }
+    }
+
+    function handleProjectSave() {
+        const index = document.getElementById('editIndex').value;
+        const newProj = {
+            tag: document.getElementById('tag').value,
+            title: document.getElementById('title').value,
+            desc: document.getElementById('desc').value,
+            link: document.getElementById('link').value
+        };
+
+        if (index === "") {
+            contentData.projects.push(newProj);
+        } else {
+            contentData.projects[index] = newProj;
+        }
+
+        resetProjectForm();
+        renderTable();
+    }
+
+    function editProject(index) {
+        const p = contentData.projects[index];
+        document.getElementById('editIndex').value = index;
+        document.getElementById('tag').value = p.tag;
+        document.getElementById('title').value = p.title;
+        document.getElementById('desc').value = p.desc;
+        document.getElementById('link').value = p.link;
+        document.getElementById('formTitle').innerText = "Edit Project";
+        document.getElementById('saveBtn').innerText = "Update Project";
+        document.getElementById('cancelBtn').style.display = "block";
+    }
+
+    function deleteProject(index) {
+        if(confirm("Hapus project dari daftar?")) {
+            contentData.projects.splice(index, 1);
+            renderTable();
+        }
+    }
+
+    function resetProjectForm() {
+        document.getElementById('editIndex').value = "";
+        document.getElementById('tag').value = "";
+        document.getElementById('title').value = "";
+        document.getElementById('desc').value = "";
+        document.getElementById('link').value = "";
+        document.getElementById('formTitle').innerText = "Tambah Project Baru";
+        document.getElementById('saveBtn').innerText = "Simpan ke Daftar Project";
+        document.getElementById('cancelBtn').style.display = "none";
+    }
+
+    // 2. SIMPAN PERUBAHAN KE SERVER (DATABASE.JSON)
+    async function saveAllToServer() {
+        // Ambil data terbaru dari input teks
+        contentData.s1.author = document.getElementById('s1-author').value;
+        contentData.s1.title = document.getElementById('s1-title').value;
+        contentData.s1.topic = document.getElementById('s1-topic').value;
+        contentData.s1.desc = document.getElementById('s1-desc').value;
+        
+        contentData.s3.title = document.getElementById('s3-title').value;
+        contentData.s3.topic = document.getElementById('s3-topic').value;
+        contentData.s3.btnText = document.getElementById('s3-btnText').value;
+        contentData.s3.btnLink = document.getElementById('s3-btnLink').value;
+
+        try {
+            document.getElementById('statusMsg').innerText = "Sedang menyimpan...";
+            const response = await fetch('/api/content', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(contentData)
+            });
+
+            if (response.ok) {
+                alert("SUKSES! Data tersimpan di server.");
+                document.getElementById('statusMsg').innerText = "Data berhasil diperbarui.";
+            } else {
+                throw new Error("Gagal simpan");
+            }
+        } catch (err) {
+            alert("Gagal terhubung ke server untuk menyimpan.");
+            document.getElementById('statusMsg').innerText = "Gagal menyimpan!";
+        }
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>

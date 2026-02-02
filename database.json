@@ -1,0 +1,39 @@
+{
+  "s1": {
+    "author": "FULLSTACK DEVELOPER",
+    "title": "DEN",
+    "topic": "MARDIYANA",
+    "desc": "web contoh"
+  },
+  "s2": {
+    "author": "SELECTED WORKS",
+    "title": "PORTFOLIO"
+  },
+  "projects": [
+    {
+      "tag": "MOBILE WEB",
+      "title": "Habit Tracker",
+      "desc": "Aplikasi pelacak kebiasaan dengan fitur sinkronisasi cloud.",
+      "link": "#"
+    },
+    {
+      "tag": "web",
+      "title": "blog",
+      "desc": "ini adalah contoh",
+      "link": "https://www.dye-inject.online/"
+    },
+    {
+      "tag": "wev",
+      "title": "test",
+      "desc": "aweu",
+      "link": ""
+    }
+  ],
+  "s3": {
+    "title": "LET'S START",
+    "topic": "COLLABORATION",
+    "desc": "Punya proyek hebat? Mari kita bicarakan.",
+    "btnText": "VIEW FULL PORTFOLIO",
+    "btnLink": "#"
+  }
+}
